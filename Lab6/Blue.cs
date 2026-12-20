@@ -12,15 +12,28 @@ namespace Lab6
             int i = 0;
             while (i < text.Length)
             {
-                if (char.IsLetter(text[i]))
+                if (char.IsLetterOrDigit(text[i]) || text[i] == '-' || text[i] == '\'')
                 {
                     int start = i;
-                    while (i < text.Length && (char.IsLetter(text[i]) || text[i] == '-' || text[i] == '\''))
+                    bool hasDigit = false;
+                    while (i < text.Length && (char.IsLetterOrDigit(text[i]) || text[i] == '-' || text[i] == '\''))
                     {
+                        if (char.IsDigit(text[i]))
+                        {
+                            hasDigit = true;
+                        }
                         i++;
                     }
-                    Array.Resize(ref words, words.Length + 1);
-                    words[words.Length - 1] = text.Substring(start, i - start);
+
+                    if (!hasDigit)
+                    {
+                        string token = text.Substring(start, i - start).TrimStart('-', '\'');
+                        if (token.Length > 0)
+                        {
+                            Array.Resize(ref words, words.Length + 1);
+                            words[words.Length - 1] = token;
+                        }
+                    }
                 }
                 else
                 {
@@ -54,16 +67,29 @@ namespace Lab6
                         }
                     }
 
-                    if (start > 0 && text[start - 1] == '-')
+                    bool ok = true;
+                    if (start > 0 && char.IsLetter(text[start - 1]))
                     {
-                        if (start == 1 || !char.IsLetterOrDigit(text[start - 2]))
-                        {
-                            number = "-" + number;
-                        }
+                        ok = false;
+                    }
+                    if (i < text.Length && char.IsLetter(text[i]))
+                    {
+                        ok = false;
                     }
 
-                    Array.Resize(ref numbers, numbers.Length + 1);
-                    numbers[numbers.Length - 1] = number;
+                    if (ok)
+                    {
+                        if (start > 0 && text[start - 1] == '-')
+                        {
+                            if (start == 1 || !char.IsLetterOrDigit(text[start - 2]))
+                            {
+                                number = "-" + number;
+                            }
+                        }
+
+                        Array.Resize(ref numbers, numbers.Length + 1);
+                        numbers[numbers.Length - 1] = number;
+                    }
                 }
                 else
                 {
@@ -171,15 +197,6 @@ namespace Lab6
                             remove[right] = true;
                             right++;
                         }
-
-                        if (right < text.Length && (text[right] == '.' || text[right] == '!' || text[right] == '?'))
-                        {
-                            while (left >= 0 && text[left] == ' ')
-                            {
-                                remove[left] = true;
-                                left--;
-                            }
-                        }
                     }
                 }
                 else
@@ -198,7 +215,7 @@ namespace Lab6
             }
 
             string[] parts = result.Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-            answer = string.Join(" ", parts);
+            answer = string.Join(" ", parts).Trim();
 
             // end
 
@@ -296,7 +313,6 @@ namespace Lab6
                     if (char.IsLetter(c))
                     {
                         current = current + c;
-                        scores[i]++;
                     }
                     else
                     {
@@ -316,6 +332,7 @@ namespace Lab6
                 }
 
                 words[i] = playerWords;
+                scores[i] = playerWords.Length;
             }
 
             if (n > 0)
